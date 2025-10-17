@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Users - Admin Panel</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="fullscreen-container">
+        <header class="main-header">
+            <div class="header-content">
+                <div class="header-left">
+                    <h1>👑 Admin Panel</h1>
+                    <div class="user-info">
+                        Welcome, <strong>{{ username }}</strong> 
+                        <span class="admin-badge">👑 Administrator</span>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <a href="{{ url_for('index') }}" class="admin-btn">📁 Back to Files</a>
+                    <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <section class="admin-section fullscreen-section">
+                <div class="section-header">
+                    <h2>👥 User Management</h2>
+                    <div class="admin-stats">
+                        <span>Total Users: {{ users|length }}</span>
+                    </div>
+                </div>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="flash-messages">
+                            {% for category, message in messages %}
+                                <div class="flash-message {{ category }}">{{ message }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                <!-- Add User Form -->
+                <div class="add-user-form">
+                    <h3>➕ Add New User</h3>
+                    <form method="POST" action="{{ url_for('add_user') }}" class="user-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="username">Username</label>
+                                <input type="text" id="username" name="username" required 
+                                       placeholder="Enter username" maxlength="20">
+                            </div>
+                            <div class="form-group">
+                                <label for="password">Password</label>
+                                <input type="password" id="password" name="password" required 
+                                       placeholder="Enter password" minlength="4">
+                            </div>
+                            <div class="form-group">
+                                <label for="role">Role</label>
+                                <select id="role" name="role" required>
+                                    <option value="user">User</option>
+                                    <option value="admin">Admin</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <button type="submit" class="add-user-btn">Add User</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Users List -->
+                <div class="users-list">
+                    <h3>📋 All Users</h3>
+                    <div class="users-table">
+                        <div class="table-header">
+                            <div class="col-username">Username</div>
+                            <div class="col-role">Role</div>
+                            <div class="col-created">Created</div>
+                            <div class="col-actions">Actions</div>
+                        </div>
+                        
+                        {% for username, user_data in users.items() %}
+                        <div class="table-row {% if username == 'admin' %}admin-row{% endif %}">
+                            <div class="col-username">
+                                <strong>{{ username }}</strong>
+                                {% if user_data.role == 'admin' %}
+                                <span class="role-badge admin">👑 Admin</span>
+                                {% else %}
+                                <span class="role-badge user">👤 User</span>
+                                {% endif %}
+                            </div>
+                            <div class="col-role">
+                                {{ user_data.role }}
+                            </div>
+                            <div class="col-created">
+                                {{ user_data.created_at[:10] }}
+                            </div>
+                            <div class="col-actions">
+                                {% if username != 'admin' %}
+                                <a href="{{ url_for('delete_user', username=username) }}" 
+                                   class="btn delete-user-btn"
+                                   onclick="return confirm('Are you sure you want to delete user {{ username }}? This will also delete all their files!')">
+                                    🗑️ Delete
+                                </a>
+                                {% else %}
+                                <span class="no-action">System Admin</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- User Statistics -->
+                <div class="user-stats">
+                    <h3>📊 Statistics</h3>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-number">{{ users|length }}</div>
+                            <div class="stat-label">Total Users</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">
+                                {{ users.values()|selectattr('role', 'equalto', 'admin')|list|length }}
+                            </div>
+                            <div class="stat-label">Admins</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">
+                                {{ users.values()|selectattr('role', 'equalto', 'user')|list|length }}
+                            </div>
+                            <div class="stat-label">Regular Users</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+    "admin": {
+        "password": "scrypt:32768:8:1$f3zNIPTNSFbqUQeS$e0cbcb66013e658cd39186982710bc358b1b19143c3e79f5759079d5ed0959b99a59593ecec2bed3133c525f666cf106c5ad898ca8362f44f4dea8fb60f743bf",
+        "role": "admin",
+        "created_at": "2025-10-06T21:36:18.492579"
+    },
+    "redmi9": {
+        "password": "scrypt:32768:8:1$4IMUmfH7JqxWykOe$58a09844bd1b41232e6a59e7120def95dfdae39b8c2ab1a530fec33aab995e809cbc73f346fbe2a40766b81fff8176e40d811eb9228e9796c5e50b4089fd9af4",
+        "role": "user",
+        "created_at": "2025-10-08T21:04:47.247468"
+    }
+}
